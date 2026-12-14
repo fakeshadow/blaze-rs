@@ -1,0 +1,105 @@
+# Standalone Multi-Title EA Blaze Redirector Configuration
+#
+# Copy to an ignored local `blaze-redirector.toml` and adjust bind addresses,
+# TLS PEM paths, and target routes for your isolated environment.
+# All relative file paths resolve from this TOML file's parent directory.
+# Mutating configuration uses a simple process restart after `check-config`.
+
+[logging]
+filter = "blaze_redirector=info,blaze_runtime=info"
+
+[limits]
+max_connections = 512
+max_frame_bytes = 65536
+handshake_timeout_secs = 15
+io_timeout_secs = 15
+payload_preview_bytes = 0
+
+# Blaze 2.x plaintext Fire1 + fixed-width Heat2 listener (default EA port 42100).
+[[listeners]]
+name = "blaze2"
+enabled = true
+bind = "127.0.0.1:42100"
+protocol = "fire1_v2"
+
+# Blaze 3.x / 13.x ProtoSSL Fire1 + Heat2 listener (default EA port 42127).
+# Supports SSL 3.0 and TLS 1.0/1.1 with RC4 and AES-CBC suites on one port.
+[[listeners]]
+name = "blaze3"
+enabled = true
+bind = "127.0.0.1:42127"
+protocol = "fire1"
+
+[listeners.tls]
+cert_pem = "runtime/certs/blaze3-cert.pem"
+key_pem = "runtime/certs/blaze3-key.pem"
+min_version = "ssl3"
+max_version = "tls1.1"
+cipher_suites = [
+    "TLS_RSA_WITH_RC4_128_SHA",
+    "TLS_RSA_WITH_RC4_128_MD5",
+    "TLS_RSA_WITH_AES_128_CBC_SHA",
+    "TLS_RSA_WITH_AES_256_CBC_SHA",
+]
+audit_profile = "dirty_sdk_8_18"
+strict_audit = false
+expected_hostnames = ["gosredirector.ea.com"]
+
+# Blaze 14.x / Spring14 HTTP/1.1 + Fire2 v2 listener (default EA port 42230).
+[[listeners]]
+name = "blaze14"
+enabled = true
+bind = "127.0.0.1:42230"
+protocol = "http_or_fire2"
+
+[listeners.tls]
+cert_pem = "runtime/certs/blaze14-cert.pem"
+key_pem = "runtime/certs/blaze14-key.pem"
+min_version = "tls1.0"
+max_version = "tls1.1"
+cipher_suites = [
+    "TLS_RSA_WITH_AES_128_CBC_SHA",
+    "TLS_RSA_WITH_AES_256_CBC_SHA",
+]
+audit_profile = "dirty_sdk_14_2"
+strict_audit = false
+expected_hostnames = ["gosredirector.ea.com", "spring14.gosredirector.ea.com"]
+
+# Example routes (replace service_names, ip, port, and secure per title server).
+[[routes]]
+name = "example-blaze2-title"
+enabled = true
+service_names = ["example-blaze2-ps3"]
+listeners = ["blaze2"]
+
+[routes.target]
+hostname = "core2.example.invalid"
+ip = "192.0.2.10"
+port = 10041
+secure = false
+
+[[routes]]
+name = "example-blaze3-title"
+enabled = true
+service_names = ["example-blaze3-ps3"]
+environments = ["prod", "stest", "scert", "sdev"]
+platforms = ["ps3"]
+listeners = ["blaze3"]
+
+[routes.target]
+hostname = "core3.example.invalid"
+ip = "192.0.2.11"
+port = 10042
+secure = false
+
+[[routes]]
+name = "example-blaze14-title"
+enabled = true
+service_names = ["example-blaze14-ps3", "example-blaze14-ps4"]
+listeners = ["blaze14"]
+
+[routes.target]
+hostname = "core14.example.invalid"
+ip = "192.0.2.12"
+port = 10043
+secure = false

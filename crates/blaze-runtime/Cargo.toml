@@ -1,0 +1,25 @@
+[package]
+name = "blaze-runtime"
+description = "Reusable Tokio runtime plumbing for EA Blaze servers (Fire1/Fire2 codecs, server loop, session hub, redirector, QoS)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+blaze-proto.workspace = true
+bytes.workspace = true
+legacy-tls.workspace = true
+parking_lot.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+legacy-tls = { workspace = true, features = ["test-client"] }
+
+[lints]
+workspace = true

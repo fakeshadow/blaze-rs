@@ -1,0 +1,18 @@
+[package]
+name = "blaze-proto"
+description = "Pure sans-IO EA Blaze wire codecs (Heat2 TDF, Fire1, Fire2, Redirector) and versioned SDK protocol modules."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bytes.workspace = true
+httparse.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

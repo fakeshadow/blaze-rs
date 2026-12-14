@@ -1,0 +1,11 @@
+/target/
+
+# Local redirector configuration and TLS materials
+blaze-redirector.toml
+/runtime/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*~
